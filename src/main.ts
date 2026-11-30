@@ -56,7 +56,7 @@ class App {
  sameDay(a:Slot,b:Slot){return this.dayKey(a.startTime)===this.dayKey(b.startTime);}
  switchTo(s:Slot){if(this.busy||!this.available(s))return;this.error.set('');this.selectedDay=this.dayKey(s.startTime);this.pick(s);}
  /** Business units A to Z, with "Other" kept last so it reads as the fallback. */
- sortedSbus(){const other=(name:string)=>name.trim().toLowerCase()==='other';return [...this.sbus()].sort((a,b)=>Number(other(a))-Number(other(b))||a.localeCompare(b,undefined,{sensitivity:'base'}));}
+ sortedSbus(){const other=(name:string)=>name.trim().toLowerCase()==='other';return this.sbus().toSorted((a,b)=>Number(other(a))-Number(other(b))||a.localeCompare(b,undefined,{sensitivity:'base'}));}
  unitQuery='';
  /** Search results for long lists: names starting with the typed letters first, then names containing them. */
  unitMatches(){

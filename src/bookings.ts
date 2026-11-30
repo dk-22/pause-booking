@@ -65,7 +65,7 @@ export class BookingManager implements OnInit,OnDestroy{
  upcomingDays(){const now=Date.now();return [...new Set(this.slots.filter(s=>Date.parse(s.start_time)>now).map(s=>this.dayKey(s.start_time)))].sort();}
  exportCsv(){
   const cell=(value:unknown)=>{const text=String(value??'');return /[",\n\r]/.test(text)||/^[=+\-@]/.test(text)?'"'+(/^[=+\-@]/.test(text)?"'":'')+text.replace(/"/g,'""')+'"':text;};
-  const rows=this.filtered().slice().sort((a,b)=>(this.slots.find(s=>s.id===a.slot_id)?.start_time||'').localeCompare(this.slots.find(s=>s.id===b.slot_id)?.start_time||'')||String(a.employee_name).localeCompare(String(b.employee_name)));
+  const rows=this.filtered().toSorted((a,b)=>(this.slots.find(s=>s.id===a.slot_id)?.start_time||'').localeCompare(this.slots.find(s=>s.id===b.slot_id)?.start_time||'')||String(a.employee_name).localeCompare(String(b.employee_name)));
   const lines=[['Date','Start','End','Name','Employee code','Business unit','Status','Cancelled by','Cancelled at'],...rows.map(b=>{const slot=this.slots.find(s=>s.id===b.slot_id);return [slot?this.dateLabel(this.dayKey(slot.start_time)):'',slot?this.clock(slot.start_time):'',slot?this.clock(slot.end_time):'',b.employee_name,b.employee_code,b.sbu,b.status==='confirmed'?'Confirmed':'Cancelled',b.cancelled_by_name||'',b.cancelled_at?this.cancelledTime(b.cancelled_at):''];})];
   const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(line=>line.map(cell).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download='pause-bookings-'+String(this.campaign.name||'campaign').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -79,7 +79,7 @@ export class BookingManager implements OnInit,OnDestroy{
  days(){return [...new Set(this.slots.map(s=>this.dayKey(s.start_time)))].sort();}
  dateLabel(day:string){return new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mauritius',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(day+'T12:00:00+04:00'));}
  timeLabel(id:string){const s=this.slots.find(s=>s.id===id);const f=(t:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mauritius',hour:'2-digit',minute:'2-digit'}).format(new Date(t));return s?f(s.start_time)+'–'+f(s.end_time):'Unavailable';}
- allRows(){return this.bookings().slice().sort((a,b)=>{const sa=this.slots.find(s=>s.id===a.slot_id)?.start_time||'';const sb=this.slots.find(s=>s.id===b.slot_id)?.start_time||'';return sa.localeCompare(sb);});}
+ allRows(){return this.bookings().toSorted((a,b)=>{const sa=this.slots.find(s=>s.id===a.slot_id)?.start_time||'';const sb=this.slots.find(s=>s.id===b.slot_id)?.start_time||'';return sa.localeCompare(sb);});}
  rows(day:string){const q=this.search.trim().toLowerCase();return this.bookings().filter(b=>this.dayOf(b)===day&&(!q||[b.employee_name,b.employee_code,b.sbu].some(x=>x.toLowerCase().includes(q)))).sort((a,b)=>this.timeLabel(a.slot_id).localeCompare(this.timeLabel(b.slot_id)));}
  visibleDays(){return this.days().filter(day=>(!this.date||this.date===day)&&this.rows(day).length>0);}
  destinations(){return this.slots.filter(s=>s.id===this.originalSlot||(s.status==='active'&&new Date(s.start_time).getTime()>Date.now()&&s.booked_count<s.capacity));}
