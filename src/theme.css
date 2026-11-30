@@ -786,4 +786,4 @@ body.pa .pa-sent-text{margin-top:.25rem;font-size:.9375rem;line-height:1.5;color
 }
 @media (min-width:40rem){body.pa .pa-signin-side{padding:2.25rem 2rem 3rem}}
 @media (min-width:64rem){body.pa .pa-signin{grid-template-columns:minmax(24rem,5fr) minmax(0,7fr)}}
-@media(prefers-reduced-motion:reduce){.pz-ripples,.pz-burst{display:none}.pz-check path{stroke-dashoffset:0}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.pz-ripples,.pz-burst{display:none}.pz-check path{stroke-dashoffset:0}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
